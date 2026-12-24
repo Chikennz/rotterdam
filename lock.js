@@ -9,9 +9,10 @@ const enter=async pw=>{
   const src=p=>{if(!done.has(p)){const w=file(key,files[p]).then(b=>URL.createObjectURL(new Blob([b],{type:p.endsWith('.mp4')?'video/mp4':'image/jpeg'})));w.catch(()=>done.delete(p));done.set(p,w)}return done.get(p)};
   $('lock').remove();document.body.insertAdjacentHTML('afterbegin',html);start(data,src)};
 const go=async(pw,quiet)=>{
+  if(!pw){$('msg').textContent='Écris le code en chiffres.';return}
   const b=$('lock').querySelector('button');b.disabled=true;$('msg').textContent='Ouverture';
   try{await enter(pw);try{sessionStorage.setItem('rotterdam2',pw)}catch{}}
-  catch(e){if(!$('lock'))throw e;b.disabled=false;$('msg').textContent=quiet?'':e.message==='reseau'?'Connexion impossible. Réessaie.':'Code incorrect.';$('mdp').select()}};
-$('lock').onsubmit=e=>{e.preventDefault();go($('mdp').value.replace(/\D/g,''))};
+  catch(e){if(!$('lock'))throw e;b.disabled=false;$('msg').textContent=quiet?'':e.name==='OperationError'?pw.length===8?'Code incorrect.':`Code incorrect : ${pw.length} chiffres reçus, il en faut 8.`:e.message==='reseau'||e.name==='TypeError'&&crypto.subtle?'Connexion impossible. Réessaie.':`Problème du navigateur (${e.name}). Ouvre le lien dans Chrome ou Safari.`;$('mdp').select()}};
+$('lock').onsubmit=e=>{e.preventDefault();const c=$('mdp').value.replace(/\D/g,'');go(c.length===6?c.slice(0,4)+'20'+c.slice(4):c)};
 let old;try{old=sessionStorage.getItem('rotterdam2')}catch{}if(old)go(old,true);
 }

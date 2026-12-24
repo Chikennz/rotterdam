@@ -33,20 +33,25 @@ for(const i of['so','jo','li'])$(i).onchange=()=>{draw();top()};$('f').onsubmit=
 for(const b of document.querySelectorAll('[data-all]'))b.onclick=()=>{$('li').value='';draw();$('all').scrollIntoView({behavior:still?'auto':'smooth'})};
 for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>L.length&&open(0,true);
 /* viewer and slideshow */
-let turn=0;
+/* sound is on by default; if the browser refuses it, the video plays muted and the button turns it on */
+let turn=0,loud=true;
+const film=()=>$('st').lastChild?.querySelector('video');
+const label=()=>{$('sn').hidden=!film()||!!L[at].muet;$('sn').textContent=film()?.muted?'Mettre le son':'Couper le son'};
+$('sn').onclick=()=>{const v=film();if(!v)return;v.muted=!v.muted;loud=!v.muted;v.play().catch(()=>{});label()};
 async function show(i){
   clearTimeout(tm);const me=++turn,o=L[at=(i+L.length)%L.length],old=()=>me!==turn||!$('d').open,m=el(o.v?'video':'img');
-  $('pos').textContent=`${at+1} / ${L.length}`;$('ld').textContent='Chargement';
+  $('pos').textContent=`${at+1} / ${L.length}`;$('ld').textContent='Chargement';$('sn').hidden=true;
+  if(o.v)m.load(); /* inside the tap: iPhone then allows sound on this video */
   try{
     const pic=await src(o.id+'.webp');if(old())return;
-    if(o.v)Object.assign(m,{muted:true,playsInline:true,loop:!play,poster:pic,onended:()=>play&&!old()&&show(at+1)});
+    if(o.v)Object.assign(m,{muted:!loud,playsInline:true,loop:!play,poster:pic,onended:()=>play&&!old()&&show(at+1)});
     else{m.alt=`Photo, ${o.n}`;await ready(m,pic);if(old())return}
     const w=el('div',{className:'sl'});
     w.style.setProperty('--x',[-5,4,-1,6][at%4]+'%');w.style.setProperty('--y',[-3,3,0,-2][at%4]+'%');w.style.setProperty('--a',[-4,3,-1.5,5][at%4]+'deg');
     for(const v of $('st').querySelectorAll('video'))v.pause();
     w.append(m);$('st').append(w);while($('st').children.length>3)drain($('st').firstChild);
     if(o.v){m.src=await src(o.id+'.mp4');if(old())return;
-      m.play().catch(e=>{if(e.name==='NotAllowedError'){m.controls=true;m.style.pointerEvents='auto'}})}
+      m.play().catch(e=>{if(e.name!=='NotAllowedError'||m.muted)throw e;m.muted=true;return m.play()}).then(()=>old()||label(),e=>{if(e.name==='NotAllowedError'){m.controls=true;m.style.pointerEvents='auto'}})}
     $('ld').textContent='';if(play)later(o.v?Math.min(o.v,12)*1000+400:4200);
     const x=L[(at+1)%L.length];src(x.id+'.webp').then(()=>x.v&&play&&!old()&&src(x.id+'.mp4')).catch(()=>{});
   }catch{if(old())return;$('ld').textContent='Connexion trop faible pour ce média.';if(play)later(2500)}}
@@ -57,7 +62,7 @@ function mode(p){play=p;$('pp').textContent=p?'Pause':'Défiler';$('st').classLi
 let shown=false;
 function open(i,p){if(shown)return;shown=true;mode(p);if(!$('d').open)$('d').showModal();history.pushState({v:1},'');show(i)}
 /* runs once per opening: a double tap must not go back twice and leave the site */
-function leave(){if(!shown)return;shown=false;turn++;clearTimeout(tm);mode(false);if($('d').open)$('d').close();[...$('st').children].forEach(drain);$('ld').textContent='';if(history.state?.v)history.back()}
+function leave(){if(!shown)return;shown=false;turn++;clearTimeout(tm);mode(false);if($('d').open)$('d').close();[...$('st').children].forEach(drain);$('ld').textContent='';$('sn').hidden=true;if(history.state?.v)history.back()}
 addEventListener('popstate',leave);
 $('pv').onclick=()=>show(at-1);$('nx').onclick=()=>show(at+1);$('cl').onclick=leave;
 $('pp').onclick=()=>{mode(!play);clearTimeout(tm);if(play)show(at+1);else for(const v of $('st').querySelectorAll('video'))v.loop=true};

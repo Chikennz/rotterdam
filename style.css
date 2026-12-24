@@ -46,6 +46,7 @@ dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:n
 @keyframes side2{from{transform:translate(100vw,var(--y)) rotate(12deg)}}
 #ct{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;gap:8px;align-items:center;justify-content:center;padding:0 10px}
 #ct button{background:var(--panel);padding:0 16px;min-width:max-content}#ct .go{background:var(--act);color:var(--on)}#pos{min-width:62px;text-align:center;white-space:nowrap}
+#sn{position:absolute;right:12px;top:12px;padding:0 16px}
 #ld{position:absolute;left:0;right:0;top:14px;text-align:center;font-weight:600;pointer-events:none}
 html:has(dialog[open]){overflow:hidden}
 @media(max-width:760px){
